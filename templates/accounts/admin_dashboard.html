@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-4">Admin Dashboard</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-md-3">
+    <div class="card"><div class="card-body"><div class="text-secondary small">Students</div><div class="fs-4">{{ student_count }}</div></div></div>
+  </div>
+  <div class="col-sm-6 col-md-3">
+    <div class="card"><div class="card-body"><div class="text-secondary small">Teachers</div><div class="fs-4">{{ teacher_count }}</div></div></div>
+  </div>
+  <div class="col-sm-6 col-md-3">
+    <div class="card"><div class="card-body"><div class="text-secondary small">Subjects</div><div class="fs-4">{{ subject_count }}</div></div></div>
+  </div>
+  <div class="col-sm-6 col-md-3">
+    <div class="card"><div class="card-body"><div class="text-secondary small">Exams</div><div class="fs-4">{{ exam_count }}</div></div></div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-white">Add Subject</div>
+      <div class="card-body">
+        <form method="post" class="d-flex gap-2">
+          {% csrf_token %}
+          <input type="text" name="subject_name" class="form-control" placeholder="Subject name" required>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+        <ul class="list-group list-group-flush mt-3">
+          {% for s in subjects %}<li class="list-group-item">{{ s.name }}</li>{% empty %}<li class="list-group-item text-secondary">No subjects yet.</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-white">Create Teacher</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'accounts:create_teacher' %}">
+          {% csrf_token %}
+          <div class="mb-2"><input type="text" name="username" class="form-control" placeholder="Username" required></div>
+          <div class="mb-2"><input type="email" name="email" class="form-control" placeholder="Email"></div>
+          <div class="mb-2"><input type="password" name="password" class="form-control" placeholder="Password" required></div>
+          <button type="submit" class="btn btn-primary">Create Teacher</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header bg-white">Users (Students & Teachers)</div>
+  <div class="table-responsive">
+    <table class="table table-bordered mb-0">
+      <thead class="table-light">
+        <tr><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for u in students %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td>Student</td>
+          <td>{% if u.is_active %}Active{% else %}Inactive{% endif %}</td>
+          <td>
+            <form method="post" action="{% url 'accounts:toggle_user_active' u.id %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-secondary">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        {% for u in teachers %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td>Teacher</td>
+          <td>{% if u.is_active %}Active{% else %}Inactive{% endif %}</td>
+          <td>
+            <form method="post" action="{% url 'accounts:toggle_user_active' u.id %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-secondary">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white">All Examinations</div>
+  <div class="table-responsive">
+    <table class="table table-bordered mb-0">
+      <thead class="table-light"><tr><th>Title</th><th>Subject</th><th>Teacher</th><th>Published</th></tr></thead>
+      <tbody>
+        {% for ex in exams %}
+        <tr><td>{{ ex.title }}</td><td>{{ ex.subject.name }}</td><td>{{ ex.created_by.username }}</td><td>{{ ex.is_published|yesno:"Yes,No" }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="text-secondary">No exams found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

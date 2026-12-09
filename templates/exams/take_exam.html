@@ -1,0 +1,51 @@
+
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+  <h4 class="m-0">{{ exam.title }}</h4>
+  <div class="fw-bold">Time Remaining: <span id="exam-timer" data-remaining="{{ remaining_seconds }}">--:--</span></div>
+</div>
+
+<div class="mb-3">
+  <button type="button" id="prev-q-btn" class="btn btn-sm btn-outline-secondary">Previous</button>
+  <button type="button" id="next-q-btn" class="btn btn-sm btn-outline-secondary">Next</button>
+  <span id="save-status" class="ms-2 small text-secondary"></span>
+</div>
+
+<form id="exam-form" method="post" action="{% url 'attempts:submit_attempt' attempt.id %}" data-attempt-id="{{ attempt.id }}">
+  {% csrf_token %}
+  {% for q in questions %}
+  <div class="card mb-3 question-block {% if not forloop.first %}d-none{% endif %}" data-index="{{ forloop.counter0 }}">
+    <div class="card-header bg-white">
+      Question {{ forloop.counter }} of {{ questions|length }} ({{ q.marks }} marks, -{{ q.negative_marks }} negative)
+    </div>
+    <div class="card-body">
+      <p>{{ q.text }}</p>
+      {% for ch in q.choices.all %}
+      <div class="form-check mb-2">
+        <input
+          class="form-check-input auto-save-choice"
+          type="radio"
+          name="question_{{ q.id }}"
+          id="choice_{{ ch.id }}"
+          value="{{ ch.id }}"
+          data-question-id="{{ q.id }}"
+          data-choice-id="{{ ch.id }}"
+          {% if q.selected_choice_id == ch.id %}checked{% endif %}
+        >
+        <label class="form-check-label" for="choice_{{ ch.id }}">{{ ch.text }}</label>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <button type="submit" id="submit-exam-btn" class="btn btn-primary">Submit Exam</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% load static %}{% static 'js/exam_timer.js' %}"></script>
+<script src="{% load static %}{% static 'js/auto_save.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-4">Student Dashboard</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card"><div class="card-body"><div class="text-secondary small">Open Exams</div><div class="fs-4">{{ available_count }}</div></div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card"><div class="card-body"><div class="text-secondary small">Completed Attempts</div><div class="fs-4">{{ completed_count }}</div></div></div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header bg-white">Available Examinations</div>
+  <div class="table-responsive">
+    <table class="table table-bordered mb-0">
+      <thead class="table-light"><tr><th>Title</th><th>Subject</th><th>Duration</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for ex in available_exams %}
+        <tr>
+          <td>{{ ex.title }}</td>
+          <td>{{ ex.subject.name }}</td>
+          <td>{{ ex.duration_minutes }} min</td>
+          <td>
+            <form method="post" action="{% url 'attempts:start_attempt' ex.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-primary">Start Exam</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="4" class="text-secondary">No exams open right now.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white">Recent Attempts</div>
+  <div class="table-responsive">
+    <table class="table table-bordered mb-0">
+      <thead class="table-light"><tr><th>Exam</th><th>Status</th><th>Score</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for att in recent_attempts %}
+        <tr>
+          <td>{{ att.exam.title }}</td>
+          <td>{{ att.get_status_display }}</td>
+          <td>{{ att.score }}</td>
+          <td><a href="{% url 'results:attempt_detail' att.id %}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+        {% empty %}<tr><td colspan="4" class="text-secondary">No attempts yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

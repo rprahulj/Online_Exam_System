@@ -1,0 +1,24 @@
+
+{% extends "base.html" %}
+{% block title %}Exam Attempts{% endblock %}
+{% block content %}
+<h4 class="mb-3">Attempts: {{ exam.title }}</h4>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-bordered mb-0">
+      <thead class="table-light"><tr><th>Student</th><th>Status</th><th>Score</th><th>Started</th><th>Result</th></tr></thead>
+      <tbody>
+        {% for att in attempts %}
+        <tr>
+          <td>{{ att.student.username }}</td>
+          <td>{{ att.get_status_display }}</td>
+          <td>{{ att.score }}</td>
+          <td>{{ att.started_at }}</td>
+          <td><a href="{% url 'results:attempt_detail' att.id %}" class="btn btn-sm btn-outline-secondary">Inspect</a></td>
+        </tr>
+        {% empty %}<tr><td colspan="5" class="text-secondary">No student attempts yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
